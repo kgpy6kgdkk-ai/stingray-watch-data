@@ -67,15 +67,15 @@ def page(title, desc, canonical, jsonld, body, guide_slug="index"):
 TRACKER = {
     "slug": "fraud-case-tracker",
     "name": "free fraud case tracker",
-    "updated": "2026-11-11",
+    "updated": "2026-12-09",
     "title": "Free Fraud Case Tracker Template for Fraud Analysts",
     "desc": "A free fraud case tracker spreadsheet with a patterns tab, decision log and weekly view. No macros. "
             "Plus the signs you've outgrown it.",
     "h1": "A free fraud case tracker, and how to tell when you've outgrown it",
-    "file": "fraud-case-tracker.xlsx · ~110 KB",
+    "file": "fraud-case-tracker.xlsx · ~125 KB",
     # SHA-256 of the exact file uploaded behind the steal form (Freddy S11). Rebuilding the file changes it,
     # so update this whenever the file is replaced.
-    "sha256": "777dcf329df708e25a8ccb0ce05bd15f031d52944fa013d48dccddea80052695",
+    "sha256": "e0de419b595d4e39dfab3fe15044819c2f31dfd0add31fa99217d0e22e84228e",
     # Reciprocal links: each of these term pages carries a "guide" line pointing here (glossary.json).
     "related": ["chargebacks & disputes", "friendly fraud", "first-party fraud", "refund abuse", "representment",
                 "chargeback ratio"],
