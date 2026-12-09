@@ -72,10 +72,10 @@ TRACKER = {
     "desc": "A free fraud case tracker spreadsheet with a patterns tab, decision log and weekly view. No macros. "
             "Plus the signs you've outgrown it.",
     "h1": "A free fraud case tracker, and how to tell when you've outgrown it",
-    "file": "fraud-case-tracker.xlsx · ~125 KB",
+    "file": "fraud-case-tracker.xlsx · ~155 KB",
     # SHA-256 of the exact file uploaded behind the steal form (Freddy S11). Rebuilding the file changes it,
     # so update this whenever the file is replaced.
-    "sha256": "e0de419b595d4e39dfab3fe15044819c2f31dfd0add31fa99217d0e22e84228e",
+    "sha256": "3493121c9867703478723d6d24b39b1ca31a0a4a95000a185c7b89ca24ae428b",
     # Reciprocal links: each of these term pages carries a "guide" line pointing here (glossary.json).
     "related": ["chargebacks & disputes", "friendly fraud", "first-party fraud", "refund abuse", "representment",
                 "chargeback ratio"],
