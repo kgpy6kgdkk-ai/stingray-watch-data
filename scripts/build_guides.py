@@ -188,13 +188,20 @@ def tracker_page(ctx, repo):
     body.append("<article>")
     body.append("<h1>%s</h1>" % esc(g["h1"]))
     body.append('<div class="tags"><span class="tag">guide</span><span class="tag code">.xlsx · 6 tabs · no macros</span></div>')
+    body.append('<figure class="tk-hero"><picture><source srcset="/tracker-preview-cases.webp" type="image/webp">'
+                '<img src="/tracker-preview-cases.png" width="1192" height="449" fetchpriority="high" decoding="async" '
+                'alt="The Cases tab of the fraud case tracker: five sample cases with fraud type, priority, status, '
+                'linked pattern ID, decision and days open, with high priority and confirmed fraud flagged in coral."></picture>'
+                '<figcaption><span>the Cases tab, with the sample rows the file ships with</span>'
+                '<span class="tk-hero-chips"><b>6 tabs</b><b>patterns tab</b><b>decision log</b><b>weekly view</b><b>no macros</b></span>'
+                '</figcaption></figure>')
     body.append("""<p class="tk-lede">A spreadsheet is a perfectly good place to run fraud cases. It's free, it's fast, everyone on the team already knows how to use one, and when you're a team of one to three working a manageable number of cases, it does the job without asking anyone for budget.</p>
 <p>Most trackers stop at the cases, though, and that's where the real cost hides. You close a case, the row scrolls out of view, and six months later someone works the same pattern from scratch because the first write-up lived in a cell nobody thought to search. So we built the tracker we'd have wanted on our first fraud team, with a tab for the patterns behind the cases, not just the cases themselves.</p>
 <p>It's free, it's yours to change, and you can see every tab below before you download anything.</p>""")
-    body.append('<div class="tk-get"><a class="btn primary" href="%s" data-cta="tracker_get_top">get the template</a>'
-                '<span class="tk-meta">%s</span></div>' % (get("top"), esc(g["file"])))
-    body.append('<p class="tk-gate">The download sits behind a short form on steal.stingrayfraud.com: a name, any email '
-                'and a tick to say we can email you, then the file.</p>')
+    body.append('<div class="tk-get"><div class="tk-get-txt"><b>free fraud case tracker</b><span class="tk-meta">%s</span>'
+                '<p class="tk-gate">The download sits behind a short form on steal.stingrayfraud.com: a name, any email '
+                'and a tick to say we can email you, then the file.</p></div>'
+                '<a class="btn primary" href="%s" data-cta="tracker_get_top">get the template</a></div>' % (esc(g["file"]), get("top")))
 
     body.append('<h2 id="inside">what\'s in the tracker</h2>')
     body.append("<p>One .xlsx file with six tabs. No macros, no external links, nothing your security team has to think "
