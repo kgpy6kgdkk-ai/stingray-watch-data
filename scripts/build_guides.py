@@ -11,7 +11,7 @@ no extra step, and the returned URLs go into the same sitemap.xml. Pages use the
 glossary's shell(): same top bar, GA4 and LinkedIn Insight Tag.
 
 The tracker file itself is NOT in this repo (this repo is public, and the file sits
-behind the form on steal.stingrayfraud.com). Every "get the template" button goes to
+behind the form on steal.stingrayfraud.com). Every "get the tracker" button goes to
 that form's #tracker section. Standard library only, no dependencies.
 """
 from pathlib import Path
@@ -77,7 +77,7 @@ TRACKER = {
     "file": "fraud-case-tracker.xlsx · ~155 KB",
     # SHA-256 of the exact file uploaded behind the steal form (Freddy S11). Rebuilding the file changes it,
     # so update this whenever the file is replaced.
-    "sha256": "3493121c9867703478723d6d24b39b1ca31a0a4a95000a185c7b89ca24ae428b",
+    "sha256": "ee89ac28a952aaa09ee755258c0f48bd5bc821a068cff0b49e1a7cda3fd77c5e",
     # Reciprocal links: each of these term pages carries a "guide" line pointing here (glossary.json).
     "related": ["chargebacks & disputes", "friendly fraud", "first-party fraud", "refund abuse", "representment",
                 "chargeback ratio"],
@@ -181,7 +181,7 @@ def tracker_page(ctx, repo):
   <div class="tk-side-cta">
     <b>fraud case tracker.xlsx</b>
     <span class="tk-meta">6 tabs · no macros · free</span><br>
-    <a class="btn primary" href="%s" data-cta="tracker_get_side">get the template</a>
+    <a class="btn primary" href="%s" data-cta="tracker_get_side">get the tracker</a>
   </div>
 </div></aside>""" % get("side"))
     body.append("<main>")
@@ -203,7 +203,7 @@ def tracker_page(ctx, repo):
     body.append('<div class="tk-get"><div class="tk-get-txt"><b>free fraud case tracker</b><span class="tk-meta">%s</span>'
                 '<p class="tk-gate">The download sits behind a short form on steal.stingrayfraud.com: a name, any email '
                 'and a tick to say we can email you, then the file.</p></div>'
-                '<a class="btn primary" href="%s" data-cta="tracker_get_top">get the template</a></div>' % (esc(g["file"]), get("top")))
+                '<a class="btn primary" href="%s" data-cta="tracker_get_top">get the tracker</a></div>' % (esc(g["file"]), get("top")))
 
     body.append('<h2 id="inside">what\'s in the tracker</h2>')
     body.append("<p>One .xlsx file with six tabs. No macros, no external links, nothing your security team has to think "
@@ -223,14 +223,14 @@ def tracker_page(ctx, repo):
                     'playbook hasn\'t been checked in 90 days. First seen and last seen fill themselves in from the '
                     'linked cases. Cases you cleared as not fraud don\'t count toward a pattern; they show up as '
                     'cleared look-alikes instead, a nudge to write down how to tell them apart.</p>', heart=True, anchor="patterns"))
-    body.append("""<figure class="tk-sheet" aria-label="Preview of the Patterns tab with the template's sample rows">
+    body.append("""<figure class="tk-sheet" aria-label="Preview of the Patterns tab with the tracker's sample rows">
   <div class="tk-sheet-bar" aria-hidden="true"><span>Start here</span><span>Cases</span><span class="on">Patterns</span><span>Decision log</span><span>Weekly view</span><span>Lists</span></div>
   <div class="tk-scroll" tabindex="0" aria-label="Patterns tab, scrolls sideways">
   <table><thead><tr><th>Pattern ID</th><th>Pattern name</th><th>Identifying signals</th><th>Legit look-alikes</th><th>Playbook</th><th>Linked<br>cases</th><th>Status</th></tr></thead>
   <tbody>%s</tbody></table>
   </div>
 </figure>
-<p class="tk-cap">The Patterns tab with the template's sample rows. The file also has fraud type, first seen, last seen, how it was confirmed, worked out by and last reviewed. Grey cells calculate themselves.</p>""" % rows)
+<p class="tk-cap">The Patterns tab with the tracker's sample rows. The file also has fraud type, first seen, last seen, how it was confirmed, worked out by and last reviewed. Grey cells calculate themselves.</p>""" % rows)
     body.append('<figure class="diagram">%s<figcaption>How cases link to patterns inside the tracker.'
                 '<span class="swipe"> swipe sideways to see all of it.</span></figcaption></figure>' % diagram)
     body.append(tab(4, "Decision log", "Timestamp, case ID, who decided, the decision before and after, why, the evidence it was based on, and who signed it off if your team wants a second pair of eyes. The first decision gets logged too, not just later changes, and status changes stay on the case. In a spreadsheet you fill this in by hand, and "
@@ -261,7 +261,7 @@ def tracker_page(ctx, repo):
 
     body.append("""<div class="cta">
   <div><strong>still a spreadsheet team? good.</strong><p>Take the tracker and change whatever you like, just keep the Patterns tab, because that's where a closed case stops getting forgotten.</p></div>
-  <div class="btns"><a class="btn primary" href="%s" data-cta="tracker_get_bottom">get the template</a><a class="btn ghost" href="%s" data-cta="sop">steal our chargebacks SOP</a></div>
+  <div class="btns"><a class="btn primary" href="%s" data-cta="tracker_get_bottom">get the tracker</a><a class="btn ghost" href="%s" data-cta="sop">steal our chargeback SOP</a></div>
 </div>""" % (get("bottom"), esc(link(SOP_URL, s, "bottom"))))
 
     body.append("<h2>related glossary terms</h2>")
