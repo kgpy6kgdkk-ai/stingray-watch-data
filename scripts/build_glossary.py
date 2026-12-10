@@ -625,7 +625,7 @@ def main():
     sm += ["  <url><loc>%s</loc><lastmod>%s</lastmod></url>" % (esc(u), d) for u, d in urls]
     sm.append("</urlset>")
     (out_dir / "sitemap.xml").write_text("\n".join(sm) + "\n", encoding="utf-8")
-    (out_dir / "robots.txt").write_text("User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % SITE, encoding="utf-8")
+    (out_dir / "robots.txt").write_text("User-agent: *\nAllow: /\n# the chargeback SOP stays behind the steal.stingrayfraud.com form\nDisallow: /chargeback-sop.pdf\n\nSitemap: %ssitemap.xml\n" % SITE, encoding="utf-8")
 
 
 if __name__ == "__main__":
