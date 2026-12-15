@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-10",
+  "updated": "2026-12-14",
   "categories": [
     {
       "slug": "fraud-vectors",
@@ -517,10 +517,57 @@
     {
       "name": "3D Secure (3DS)",
       "category": "payments-and-cards",
-      "definition": "an authentication protocol (branded as Visa Secure, Mastercard Identity Check, etc.) that adds a verification step to online card payments and shifts fraud liability to the card issuer when it's used and the issuer fails to properly challenge a fraudulent transaction.",
+      "definition": "an authentication protocol (branded as Visa Secure, Mastercard Identity Check, etc.) that lets the card's issuing bank verify the shopper during an online card payment; when a payment is successfully authenticated, liability for fraud-coded chargebacks generally moves from the merchant to the issuer.",
       "seo": {
-        "title": "What is 3D Secure (3DS)? Card payment security explained",
-        "description": "3D Secure (Visa Secure, Mastercard Identity Check) adds a verification step to online card payments. What it does at checkout and when liability shifts."
+        "title": "What is 3D Secure (3DS)? How 3DS verification works",
+        "description": "What is 3DS? 3D Secure adds a bank verification step to card payments online. How 3DS authentication works and when liability shifts to the issuer."
+      },
+      "related": [
+        "liability shift",
+        "step-up authentication",
+        "card-not-present (CNP) fraud",
+        "card testing",
+        "chargebacks & disputes",
+        "SIM swapping"
+      ],
+      "explainer": {
+        "context": [
+          "3DS is the point where the card's issuing bank gets a say before an online payment goes through. in 3DS2, the current version (you'll also see it called 3DS verification or 3D Secure authentication), the merchant sends the bank details about the device and the order, and most payments are authenticated in the background without the shopper seeing anything (the frictionless flow). the rest get a challenge: a one-time code, an approval in the banking app, or a fingerprint or face check.",
+          "in the UK and Europe, strong customer authentication rules make it standard for most online card payments, so challenges are more common there than in the US."
+        ],
+        "steps": [
+          {
+            "title": "the shopper checks out.",
+            "body": "the merchant's 3DS provider gathers device and order details and sends them to the issuing bank through the card network."
+          },
+          {
+            "title": "the issuer scores the risk.",
+            "body": "it weighs that data against its own history for the card and decides whether to authenticate quietly or ask for proof."
+          },
+          {
+            "title": "frictionless or challenge.",
+            "body": "low risk goes straight through. higher risk gets a challenge: a code by text, an approval in the banking app, or biometrics."
+          },
+          {
+            "title": "the result travels with the payment.",
+            "body": "an authentication result (an ECI value plus a cryptogram, called CAVV on Visa and AAV on Mastercard) rides along with the authorization, tying the approval to the check. if the merchant leaves the cryptogram out, the payment is treated as unauthenticated."
+          },
+          {
+            "title": "liability shifts if fraud shows up later.",
+            "body": "on a successfully authenticated payment, a fraud-coded chargeback is usually the issuer's loss instead of the merchant's. attempted authentications often shift too, depending on the network and region. payments the merchant pushed through on an exemption, or sent as data only with no authentication, don't shift."
+          }
+        ],
+        "hard": [
+          "3DS proves someone passed the bank's check, not that the right person did. a fraudster who phished the one-time code, swapped the SIM or took over the banking app passes the challenge cleanly.",
+          "the shift also only covers fraud-coded disputes, so \"item not received\" and \"not as described\" claims, honest or not, still land on the merchant.",
+          "winning on liability doesn't make the dispute disappear: Visa's monitoring program (VAMP) still counts fraud reports and disputes, and a merchant placed in a monitoring program can lose the shift altogether."
+        ],
+        "lookFor": [
+          "a clean 3DS pass on a big order right after the email or phone on the shopper's account changed, or from a brand-new device",
+          "a burst of failed challenges from one device or IP range, which can point to someone cycling stolen cards to find ones that pass",
+          "orders that skipped 3DS (low-value or risk-analysis exemptions, plus out-of-scope merchant-initiated payments) and whether they carry more than their share of the fraud",
+          "authenticated orders that still get disputed, and which reason code the claim uses"
+        ]
       }
     },
     {
@@ -642,8 +689,49 @@
       "category": "accounts-and-identity",
       "definition": "the laws, regulations, and internal controls designed to stop criminals from disguising illegally obtained money as legitimate income, typically enforced through transaction monitoring and reporting requirements.",
       "seo": {
-        "title": "What is anti-money laundering (AML)? A plain definition",
-        "description": "Anti-money laundering (AML): the laws and controls that stop criminals passing dirty money off as clean, mostly through transaction monitoring and reports."
+        "title": "Anti-money laundering (AML): meaning, stages and key terms",
+        "description": "What anti-money laundering (AML) means: the 3 stages, KYC, monitoring, SARs, and the red flags fraud, AML and online lending teams share."
+      },
+      "related": [
+        "know your customer (KYC)",
+        "money mule",
+        "synthetic identity fraud",
+        "bust-out fraud",
+        "account takeover (ATO)",
+        "social engineering"
+      ],
+      "explainer": {
+        "context": [
+          "AML is how banks, money transmitters, broker-dealers and other covered businesses try to keep criminal proceeds out of the financial system. in the US the core law is the Bank Secrecy Act. a covered business runs a compliance program built on internal controls, a designated compliance officer, independent testing and training.",
+          "day to day that means know your customer (KYC) and customer due diligence (CDD) checks at onboarding and for the life of the account, transaction monitoring, currency transaction reports (CTRs) for cash over $10,000 in a business day, and suspicious activity reports (SARs) filed with FinCEN.",
+          "many online lenders aren't covered directly and pick up AML duties through their partner banks, but they see laundering too, when a loan becomes a way to move money rather than borrow it.",
+          "fraud and AML teams often sit apart, yet they look at the same accounts, because money stolen through scams and account takeover has to be laundered, often through money mules."
+        ],
+        "steps": [
+          {
+            "title": "placement.",
+            "body": "dirty money enters the system: cash deposits split to stay under the $10,000 CTR line (structuring, which is a crime on its own even when the money is clean), prepaid or gift cards, or stolen funds landing in a mule's account."
+          },
+          {
+            "title": "layering.",
+            "body": "it moves quickly to blur the trail: transfers between accounts and banks, crypto swaps, purchases that get resold."
+          },
+          {
+            "title": "integration.",
+            "body": "it comes back looking legitimate, as business revenue, a property purchase or a loan paid off early."
+          },
+          {
+            "title": "detection and reporting.",
+            "body": "monitoring flags a pattern, an analyst reviews it, and if it holds up a bank files a SAR, generally within 30 days of first detecting facts that could support a filing (up to 60 if no suspect is identified yet). banks file at $5,000 with a known suspect, $25,000 regardless, or any amount when an insider is involved. the filer gets safe harbor, and the subject can't be tipped off."
+          }
+        ],
+        "hard": "each step looks normal on its own: a deposit, a transfer, a purchase. the pattern only shows across accounts and over time, and mules are often real customers who were recruited or scammed into moving the money, so their KYC checks come back clean.",
+        "lookFor": [
+          "cash deposits kept just under $10,000 and spread across days or locations (structuring)",
+          "money that arrives and leaves within hours, with little other activity on the account",
+          "new accounts receiving many small transfers from unrelated people, a common money mule pattern",
+          "in online lending, loans paid off early from an unrelated account, or proceeds sent somewhere other than the borrower's own account"
+        ]
       }
     },
     {

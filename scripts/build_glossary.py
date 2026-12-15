@@ -394,6 +394,11 @@ def crumb_anchor(cat_slug):
     return "vectors" if cat_slug == "fraud-vectors" else cat_slug
 
 
+def paras(v):
+    # Explainer `context` and `hard` take one string or a list of paragraphs.
+    return "".join("<p>%s</p>" % esc(x) for x in ([v] if isinstance(v, str) else v))
+
+
 def term_page(t, ctx):
     s = slug(t["name"])
     cat = ctx["cat_by_slug"][t["category"]]
@@ -416,7 +421,7 @@ def term_page(t, ctx):
     body.append('<div class="tags">%s</div>' % "".join(tags))
     body.append('<p class="def">%s</p>' % esc(t["definition"]))
     if ex.get("context"):
-        body.append("<p>%s</p>" % esc(ex["context"]))
+        body.append(paras(ex["context"]))
 
     if ex.get("steps"):
         body.append("<h2>how it plays out</h2>")
@@ -429,7 +434,7 @@ def term_page(t, ctx):
             body.append("<li><div><b>%s</b><p>%s</p></div></li>" % (esc(st["title"]), esc(st["body"])))
         body.append("</ol>")
     if ex.get("hard"):
-        body.append('<div class="callout warn"><h3>why it\'s hard to catch</h3><p>%s</p></div>' % esc(ex["hard"]))
+        body.append('<div class="callout warn"><h3>why it\'s hard to catch</h3>%s</div>' % paras(ex["hard"]))
     if ex.get("lookFor"):
         body.append('<div class="callout tip"><h3>what analysts look for</h3><ul>%s</ul></div>' % "".join(
             "<li>%s</li>" % esc(x) for x in ex["lookFor"]))
