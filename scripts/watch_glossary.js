@@ -10,12 +10,12 @@ g.style.display="block";document.body.style.overflow="hidden";g.scrollTop=0;setT
 window.addEventListener("resize",function(){if(g.style.display!=="none")setTop();});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&g.style.display!=="none"){window.fsCloseGlossary();}});
 
-var ICO='<svg class="fs-copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><svg class="fs-copy-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span class="fs-copy-tip">copied</span>';
+var ICO='<svg class="fs-copy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg><svg class="fs-copy-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span class="fs-copy-tip">Copied</span>';
 function txt(r){var d=r.querySelector(".fs-g-def").cloneNode(true),m=d.querySelector("a");if(m)d.removeChild(m);
 var c=r.querySelector(".fs-g-chip");r._t=(r.querySelector(".fs-g-name").textContent+" "+d.textContent+" "+(c?c.textContent:"")).toLowerCase();}
 q("[data-find]").forEach(function(r){var nm=r.querySelector(".fs-g-name").textContent,b=document.createElement("button");
 b.type="button";b.className="fs-copy-btn";b.setAttribute("data-copy",r.id);b.setAttribute("aria-label","Copy link to "+nm);b.innerHTML=ICO;r.appendChild(b);
-var a=r.querySelector(".fs-gloss-more");if(a)a.setAttribute("aria-label","full page: "+nm);txt(r);});
+var a=r.querySelector(".fs-gloss-more");if(a)a.setAttribute("aria-label","Full page: "+nm);txt(r);});
 /* search: name + full definition (hidden tail included) + category, not just the visible line */
 var input=document.getElementById("fs-glossary-search"),none=document.getElementById("fs-glossary-noresults");
 if(input)input.addEventListener("input",function(){
@@ -86,11 +86,11 @@ var rows=q(".fs-g-vrow",board),peak=1,speak=1,data2=rows.map(function(r){var v=r
 var c=months.map(function(m){return mc[v+"|"+m]||0;}),t=c.reduce(function(a,b){return a+b;},0);
 peak=Math.max(peak,t);speak=Math.max(speak,Math.max.apply(null,c));return {r:r,c:c,t:t,n:r.querySelector(".fs-g-name").textContent};});
 data2.sort(function(a,b){return b.t-a.t||a.n.localeCompare(b.n);});
-var ML=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+var ML=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 data2.forEach(function(d){var n=d.c.length,xs=[],ys=[];
 d.c.forEach(function(v,i){xs.push(3+(n>1?i*78/(n-1):39));ys.push(23-20*v/speak);});
 var pts=xs.map(function(x,i){return x.toFixed(1)+","+ys[i].toFixed(1);});
-var tip="by month: "+d.c.map(function(v,i){return ML[+months[i].slice(5)-1]+" "+v;}).join(", ");
+var tip="By month: "+d.c.map(function(v,i){return ML[+months[i].slice(5)-1]+" "+v;}).join(", ");
 var s=d.r.querySelector(".fs-g-spark");
 s.setAttribute("aria-label",tip);s.querySelector("title").textContent=tip;
 s.querySelector("polyline").setAttribute("points",pts.join(" "));
@@ -102,7 +102,7 @@ board.appendChild(d.r);});
 fetch(RAW+"glossary.json").then(function(r){return r.json();}).then(function(data){
 if(!data.terms||data.updated===g.getAttribute("data-updated"))return;
 data.terms.forEach(function(t){var r=document.getElementById("glossary-"+slug(t.name));if(!r)return;
-var p=split(t.definition||"");r.querySelector(".fs-g-lead").textContent=p[0];r.querySelector(".fs-g-tail").textContent=p[1];txt(r);
+var p=split(t.definition||"");r.querySelector(".fs-g-lead").textContent=p[0].charAt(0).toUpperCase()+p[0].slice(1);r.querySelector(".fs-g-tail").textContent=p[1];txt(r);
 });
 }).catch(function(){});
 }
