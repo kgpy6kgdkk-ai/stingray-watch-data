@@ -23,21 +23,10 @@ import re
 import sys
 from pathlib import Path
 
-from build_glossary import BASE, ICONS, MONTHS, esc, load_context, slug, sparkline, vector_board
+from build_glossary import BASE, ICONS, MONTHS, cap, esc, load_context, slug, sparkline, vector_board
 
 RAW = "https://raw.githubusercontent.com/kgpy6kgdkk-ai/stingray-watch-data/main/"
 LEAD_MIN = 55  # keep in step with split() in watch_glossary.js
-
-
-def cap(s):
-    """Capital first letter for display on Watch. glossary.json itself stays as written, so the
-    terms, slugs and feed.stingrayfraud.com/glossary/ are unaffected."""
-    return s[:1].upper() + s[1:]
-
-
-def cap_months(svg):
-    """'by month: aug 2, sep 13' -> 'By month: Aug 2, Sep 13' in the shared sparkline's labels."""
-    return re.sub(r"by month: ([^\"<]*)", lambda m: "By month: " + m.group(1).title(), svg)
 
 
 def split_def(d):
@@ -66,11 +55,11 @@ def def_html(t):
     s = slug(t["name"])
     # Copy buttons and aria-labels are added by the script, to keep the embed small.
     return ('<p class="fs-g-def"><span class="fs-g-lead">%s</span><span class="fs-g-tail">%s</span> '
-            '<a class="fs-gloss-more" href="%s%s/" data-term="%s">Full page &rarr;</a></p>' % (esc(cap(lead)), esc(tail), BASE, s, s))
+            '<a class="fs-gloss-more" href="%s%s/" data-term="%s">Full page &rarr;</a></p>' % (esc(lead), esc(tail), BASE, s, s))
 
 
 def month_name(key):
-    return MONTHS[int(key[5:]) - 1].title()
+    return MONTHS[int(key[5:]) - 1]
 
 
 def build(ctx):
@@ -116,7 +105,7 @@ def build(ctx):
                  '<div class="fs-g-vstat"><span class="fs-g-track"><span class="fs-g-fill" style="width:%.1f%%"></span></span>'
                  '<span class="fs-g-num">%d</span>%s</div></li>' % (
                      slug(t["name"]), esc(t["vector"]), esc(cap(t["name"])), def_html(t),
-                     100.0 * c / peak, c, cap_months(sparkline(series, spark_peak, months, cls="fs-g-spark"))))
+                     100.0 * c / peak, c, sparkline(series, spark_peak, months, cls="fs-g-spark")))
     o.append('</ul><p class="fs-g-legend"><span><i></i>Items tagged on Watch</span>'
              '<span>Line: %s &rarr; %s, dot = this month so far</span></p></section>' % (month_name(months[0]), month_name(months[-1])))
 
@@ -131,7 +120,7 @@ def build(ctx):
             c = ctx["cat_by_slug"][t["category"]]
             o.append('<div class="fs-g-entry" id="glossary-%s" data-cat="%s" data-find>'
                      '<div class="fs-g-term"><span class="fs-g-name">%s</span><span class="fs-g-chip">%s%s</span></div>%s</div>' % (
-                         slug(t["name"]), c["slug"], esc(cap(t["name"])), icon(c["slug"], 12), esc(cap(c["name"])), def_html(t)))
+                         slug(t["name"]), c["slug"], esc(cap(t["name"])), icon(c["slug"], 12), esc(c["name"]), def_html(t)))
         o.append("</div></div>")
     o.append('</div></section><p class="fs-g-empty" id="fs-glossary-noresults" hidden>No terms match that search. '
              '<a class="fs-gloss-all" href="%s">Try the full glossary &rarr;</a></p>' % BASE)

@@ -34,11 +34,39 @@ SOP_URL = "https://steal.stingrayfraud.com/"
 GA_ID = "G-NXWMK36PSF"  # same GA4 stream as Watch and the RSS landing page
 LINKEDIN_PARTNER_ID = "9913956"
 RECENT_LIMIT = 5
-MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+KEEP_CASE = ("eBay", "iPhone")  # brands that keep their own styling, even at the start of a sentence
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
 def esc(s):
     return html.escape(str(s), quote=True)
+
+
+def cap(s):
+    """Capital first letter, for names and labels that stand on their own. Names stay lowercase in
+    glossary.json: they are lookup keys there, and they also appear mid-sentence ("What is carding?")."""
+    s = str(s)
+    return s if s.startswith(KEEP_CASE) else s[:1].upper() + s[1:]
+
+
+def cap_sentences(s):
+    """Capital letter at the start of every sentence. Skips abbreviations ("etc.) that")."""
+    out, pos = [], 0
+    for m in re.finditer(r"[.!?][\"')\u201d]*\s+[\"'(\u201c]?(?=[a-z])", s):
+        if s.startswith(KEEP_CASE, m.end()) or s[:m.start() + 1].endswith(("etc.", "e.g.", "i.e.", "vs.", "U.S.", "approx.")):
+            continue
+        out += [s[pos:m.end()], s[m.end()].upper()]
+        pos = m.end() + 1
+    return cap("".join(out) + s[pos:])
+
+
+def cap_prose(v):
+    """cap_sentences over an explainer: strings, lists and dicts, leaving file names alone."""
+    if isinstance(v, str):
+        return cap_sentences(v)
+    if isinstance(v, list):
+        return [cap_prose(x) for x in v]
+    return {k: x if k == "diagram" else cap_prose(x) for k, x in v.items()}
 
 
 def slug(s):
@@ -118,8 +146,8 @@ def month_chart(vector_name, months, counts):
     parts.append('<line class="axis" x1="%d" x2="%d" y1="%d" y2="%d"/>' % (left, w - right, top + ph, top + ph))
     parts.append("</svg>")
     rows = "".join("<tr><td>%s</td><td>%d</td></tr>" % (month_label(m, True), c) for m, c in zip(months, counts))
-    table = ('<details class="numbers"><summary>see the numbers</summary><table><thead><tr><th>month</th>'
-             '<th>items</th></tr></thead><tbody>%s</tbody></table></details>' % rows)
+    table = ('<details class="numbers"><summary>See the numbers</summary><table><thead><tr><th>Month</th>'
+             '<th>Items</th></tr></thead><tbody>%s</tbody></table></details>' % rows)
     return '<figure class="chart-wrap">%s%s</figure>' % ("".join(parts), table)
 
 
@@ -132,7 +160,7 @@ def sparkline(counts, peak, months, cls="spark"):
     ys = [h - p - (h - 2 * p) * c / max(peak, 1) for c in counts]
     pts = " ".join("%.1f,%.1f" % xy for xy in zip(xs, ys))
     tip = ", ".join("%s %d" % (month_label(m), c) for m, c in zip(months, counts))
-    return ('<svg class="%s" viewBox="0 0 %d %d" role="img" aria-label="by month: %s"><title>by month: %s</title>'
+    return ('<svg class="%s" viewBox="0 0 %d %d" role="img" aria-label="By month: %s"><title>By month: %s</title>'
             '<line class="base" x1="%d" x2="%d" y1="%d" y2="%d"/><path class="area" d="M%.1f,%d L%s L%.1f,%d Z"/>'
             '<polyline points="%s"/><circle cx="%.1f" cy="%.1f" r="2.6"/></svg>') % (
         cls, w, h, tip, tip, p, w - p, h - p, h - p, xs[0], h - p, " L".join("%.1f,%.1f" % xy for xy in zip(xs, ys)),
@@ -193,18 +221,18 @@ HEAD = """<!doctype html>
 <header class="bar"><div class="wrap">
   <a class="brand" href="{brand_href}"><img class="brand-logo" src="{root}logo-white-horizontal.svg" width="187" height="32" alt="Stingray Fraud Intelligence"><span>{brand_label}</span></a>
   <nav class="nav" aria-label="Stingray">
-    <a href="{watch}" data-cta="nav_watch">watch</a>
-    <a href="{root}glossary/">glossary</a>
-    <a href="{root}guides/">guides</a>
-    <a href="{site}">rss</a>
-    <a href="{stingray}" data-cta="nav_stingray">stingray</a>
+    <a href="{watch}" data-cta="nav_watch">Watch</a>
+    <a href="{root}glossary/">Glossary</a>
+    <a href="{root}guides/">Guides</a>
+    <a href="{site}">RSS</a>
+    <a href="{stingray}" data-cta="nav_stingray">Stingray</a>
   </nav>
 </div></header>
 """
 
 SITE_FOOT = """<footer class="site-foot"><div class="wrap">
-  <span>Stingray Fraud Intelligence · case management, rebuilt for investigators</span>
-  <span><a href="{watch}">Stingray Watch</a> · <a href="{site}">rss</a> · <a href="{stingray}">stingrayfraud.com</a></span>
+  <span>Stingray Fraud Intelligence · Case management, rebuilt for investigators</span>
+  <span><a href="{watch}">Stingray Watch</a> · <a href="{site}">RSS</a> · <a href="{stingray}">stingrayfraud.com</a></span>
 </div></footer>
 """
 
@@ -265,7 +293,7 @@ FOOT = SITE_FOOT + """<div class="gtip" id="tip" role="tooltip" hidden></div>
 """
 
 
-def shell(title, desc, canonical, jsonld, body, term_slug="", brand=("glossary", "/glossary/"), extra_css="", foot=None):
+def shell(title, desc, canonical, jsonld, body, term_slug="", brand=("Glossary", "/glossary/"), extra_css="", foot=None):
     """Page shell shared by the glossary and the guides (build_guides.py passes its own brand,
     stylesheet and footer script). Every page gets GA4 and the LinkedIn Insight Tag from HEAD."""
     css = "".join('\n<link rel="stylesheet" href="%s">' % esc(c) for c in ([extra_css] if extra_css else []))
@@ -310,7 +338,7 @@ def search_band(heading, sub):
   <p>%s</p>
   <label class="search" for="q">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.8"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-    <input id="q" type="search" placeholder="search terms, like chargeback or ATO" autocomplete="off" aria-label="Search the glossary">
+    <input id="q" type="search" placeholder="Search terms, like chargeback or ATO" autocomplete="off" aria-label="Search the glossary">
   </label>
 </div></section>
 """ % (heading, sub)
@@ -318,8 +346,8 @@ def search_band(heading, sub):
 
 def sidebar(cats, by_cat, current):
     out = ['<aside class="side" aria-label="Glossary categories">'
-           '<label class="search side-search" for="q"><input id="q" type="search" placeholder="search the glossary" '
-           'autocomplete="off" aria-label="Search the glossary"></label><h2 class="side-h">categories</h2>']
+           '<label class="search side-search" for="q"><input id="q" type="search" placeholder="Search the glossary" '
+           'autocomplete="off" aria-label="Search the glossary"></label><h2 class="side-h">Categories</h2>']
     for c in cats:
         terms = by_cat[c["slug"]]
         is_open = any(slug(t["name"]) == current for t in terms)
@@ -328,16 +356,16 @@ def sidebar(cats, by_cat, current):
         for t in terms:
             s = slug(t["name"])
             out.append('<li data-find="%s"><a href="/glossary/%s/"%s>%s</a></li>' % (
-                esc((t["name"] + " " + t["definition"]).lower()), s, ' aria-current="page"' if s == current else "", esc(t["name"])))
+                esc((t["name"] + " " + t["definition"]).lower()), s, ' aria-current="page"' if s == current else "", esc(cap(t["name"]))))
         out.append("</ul></details>")
-    out.append('<p class="empty" id="noresults" hidden>no terms match that search.</p></aside>')
+    out.append('<p class="empty" id="noresults" hidden>No terms match that search.</p></aside>')
     return "".join(out)
 
 
 def cta(term_slug):
     return """<div class="cta">
-  <div><strong>solved one of these before?</strong><p>Stingray keeps the case, the pattern and what you figured out in one place, so the next analyst starts where you left off.</p></div>
-  <div class="btns"><a class="btn primary" href="%s" data-cta="stingray">see how Stingray works</a><a class="btn ghost" href="%s" data-cta="sop">steal our chargebacks SOP</a></div>
+  <div><strong>Solved one of these before?</strong><p>Stingray keeps the case, the pattern and what you figured out in one place, so the next analyst starts where you left off.</p></div>
+  <div class="btns"><a class="btn primary" href="%s" data-cta="stingray">See how Stingray works</a><a class="btn ghost" href="%s" data-cta="sop">Steal our chargebacks SOP</a></div>
 </div>""" % (esc(utm(STINGRAY_URL, term_slug)), esc(utm(SOP_URL, term_slug)))
 
 
@@ -359,16 +387,16 @@ def guide_line(g):
 
 def foot_meta(updated):
     d = datetime.strptime(updated, "%Y-%m-%d")
-    return """<div class="foot"><span>last updated %s %d, %d</span>
-<div class="rate" data-rate><span>was this helpful?</span><button type="button" aria-pressed="false" data-answer="yes">yes</button><button type="button" aria-pressed="false" data-answer="no">no</button><span class="thanks" hidden>thanks, noted.</span></div></div>""" % (
-        d.strftime("%B").lower(), d.day, d.year)
+    return """<div class="foot"><span>Last updated %s %d, %d</span>
+<div class="rate" data-rate><span>Was this helpful?</span><button type="button" aria-pressed="false" data-answer="yes">Yes</button><button type="button" aria-pressed="false" data-answer="no">No</button><span class="thanks" hidden>Thanks, noted.</span></div></div>""" % (
+        d.strftime("%B"), d.day, d.year)
 
 
 def related_cards(names, by_name):
     out = ['<ul class="related">']
     for n in names:
         t = by_name[n]
-        out.append('<li><a href="/glossary/%s/"><b>%s</b><span>%s</span></a></li>' % (slug(n), esc(n), esc(first_sentence(t["definition"]))))
+        out.append('<li><a href="/glossary/%s/"><b>%s</b><span>%s</span></a></li>' % (slug(n), esc(cap(n)), esc(first_sentence(t["definition"]))))
     out.append("</ul>")
     return "".join(out)
 
@@ -409,10 +437,10 @@ def term_page(t, ctx):
     body.append('<div class="wrap layout">')
     body.append(sidebar(ctx["cats"], ctx["by_cat"], s))
     body.append("<main>")
-    body.append('<nav class="crumbs" aria-label="Breadcrumb"><a href="/glossary/">glossary</a><span>›</span>'
-                '<a href="/glossary/#%s">%s</a><span>›</span><span>%s</span></nav>' % (crumb_anchor(cat["slug"]), esc(cat["name"]), esc(t["name"])))
+    body.append('<nav class="crumbs" aria-label="Breadcrumb"><a href="/glossary/">Glossary</a><span>›</span>'
+                '<a href="/glossary/#%s">%s</a><span>›</span><span>%s</span></nav>' % (crumb_anchor(cat["slug"]), esc(cat["name"]), esc(cap(t["name"]))))
     body.append("<article>")
-    body.append("<h1>%s</h1>" % esc(t["name"]))
+    body.append("<h1>%s</h1>" % esc(cap(t["name"])))
     tags = ['<span class="tag">%s%s</span>' % (icon(cat["slug"], 12), esc(cat["name"]))]
     items = ctx["items_by_vector"].get(vector, []) if vector else []
     if vector:
@@ -424,39 +452,39 @@ def term_page(t, ctx):
         body.append(paras(ex["context"]))
 
     if ex.get("steps"):
-        body.append("<h2>how it plays out</h2>")
+        body.append("<h2>How it plays out</h2>")
         if ex.get("diagram"):
             svg = (ctx["repo"] / "diagrams" / ex["diagram"]).read_text(encoding="utf-8")
-            body.append('<figure class="diagram">%s<figcaption>the numbers match the steps below. '
-                        'coral marks where the fraud happens.<span class="swipe"> swipe sideways to see all of it.</span></figcaption></figure>' % svg)
+            body.append('<figure class="diagram">%s<figcaption>The numbers match the steps below. '
+                        'Coral marks where the fraud happens.<span class="swipe"> Swipe sideways to see all of it.</span></figcaption></figure>' % svg)
         body.append('<ol class="steps">')
         for st in ex["steps"]:
             body.append("<li><div><b>%s</b><p>%s</p></div></li>" % (esc(st["title"]), esc(st["body"])))
         body.append("</ol>")
     if ex.get("hard"):
-        body.append('<div class="callout warn"><h3>why it\'s hard to catch</h3>%s</div>' % paras(ex["hard"]))
+        body.append('<div class="callout warn"><h3>Why it\'s hard to catch</h3>%s</div>' % paras(ex["hard"]))
     if ex.get("lookFor"):
-        body.append('<div class="callout tip"><h3>what analysts look for</h3><ul>%s</ul></div>' % "".join(
+        body.append('<div class="callout tip"><h3>What analysts look for</h3><ul>%s</ul></div>' % "".join(
             "<li>%s</li>" % esc(x) for x in ex["lookFor"]))
 
     if vector:
-        body.append("<h2>on Watch, month by month</h2>")
-        body.append('<p class="chart-note">items tagged <b>%s</b> on Stingray Watch since %s.</p>' % (
+        body.append("<h2>On Watch, month by month</h2>")
+        body.append('<p class="chart-note">Items tagged <b>%s</b> on Stingray Watch since %s.</p>' % (
             esc(t["name"]), month_label(ctx["months"][0], True)))
         counts = [ctx["month_counts"][vector].get(m, 0) for m in ctx["months"]]
         body.append(month_chart(t["name"], ctx["months"], counts))
         if items:
-            body.append("<h2>recent on Watch</h2><ul class=\"watch\">")
+            body.append("<h2>Recent on Watch</h2><ul class=\"watch\">")
             for it in items[:RECENT_LIMIT]:
                 body.append('<li><time datetime="%s">%s</time><div><a href="%s" rel="noopener">%s</a>'
                             '<span class="src">%s</span></div></li>' % (
                                 esc(it["published"][:10]), esc(it["published"][:10]), esc(it["link"]),
                                 esc(item_title(it)), esc(it.get("linkLabel", ""))))
             body.append("</ul>")
-        body.append('<p class="more"><a href="%s" data-cta="watch_vector">see everything new on Stingray Watch</a></p>' % esc(utm(WATCH_URL, s)))
+        body.append('<p class="more"><a href="%s" data-cta="watch_vector">See everything new on Stingray Watch</a></p>' % esc(utm(WATCH_URL, s)))
 
     related = t.get("related") or [n["name"] for n in ctx["by_cat"][t["category"]] if n["name"] != t["name"]][:6]
-    body.append("<h2>related terms</h2>")
+    body.append("<h2>Related terms</h2>")
     body.append(related_cards(related, ctx["by_name"]))
     if t.get("guide"):
         body.append(guide_line(t["guide"]))
@@ -469,7 +497,7 @@ def term_page(t, ctx):
         # Hand-written search title: keep the brand suffix only while it stays inside ~60 chars.
         title = seo["title"] + (" | Stingray" if len(seo["title"]) + 11 <= SEO_TITLE_MAX else "")
     elif ex.get("steps"):
-        title = "%s: how it works and what analysts look for | Stingray" % (t["name"][0].upper() + t["name"][1:])
+        title = "%s: how it works and what analysts look for | Stingray" % cap(t["name"])
     else:
         title = "What is %s? | Stingray fraud glossary" % t["name"]
     desc = seo.get("description") or short(t["definition"])
@@ -477,13 +505,13 @@ def term_page(t, ctx):
     jsonld = {"@context": "https://schema.org", "@graph": [
         {"@type": "WebPage", "@id": canonical, "url": canonical, "name": title, "description": desc,
          "mainEntity": {"@id": canonical + "#term"}},
-        {"@type": "DefinedTerm", "@id": canonical + "#term", "name": t["name"], "description": t["definition"],
+        {"@type": "DefinedTerm", "@id": canonical + "#term", "name": cap(t["name"]), "description": t["definition"],
          "url": canonical, "inDefinedTermSet": {"@type": "DefinedTermSet", "@id": BASE + "#set",
                                                 "name": "Stingray fraud glossary", "url": BASE}},
         {"@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "glossary", "item": BASE},
+            {"@type": "ListItem", "position": 1, "name": "Glossary", "item": BASE},
             {"@type": "ListItem", "position": 2, "name": cat["name"], "item": BASE + "#" + crumb_anchor(cat["slug"])},
-            {"@type": "ListItem", "position": 3, "name": t["name"], "item": canonical}]}]}
+            {"@type": "ListItem", "position": 3, "name": cap(t["name"]), "item": canonical}]}]}
     return shell(title, desc, canonical, jsonld, "".join(body), s)
 
 
@@ -514,29 +542,29 @@ def index_page(ctx):
     monthly = {t["vector"]: series for t, _, series in board}
     span = "%s–%s" % (month_label(months[0]), month_label(months[-1]))
 
-    body = [search_band("fraud glossary",
+    body = [search_band("Fraud glossary",
                         "%d fraud and trust &amp; safety terms, written the way fraud analysts actually use them. "
-                        "read it top to bottom, or jump to a term." % len(ctx["terms"]))]
+                        "Read it top to bottom, or jump to a term." % len(ctx["terms"]))]
     body[0] = body[0].replace("</label>\n</div></section>",
-                              '</label>\n  <div class="jump"><a href="#vectors">the %d fraud vectors</a>'
+                              '</label>\n  <div class="jump"><a href="#vectors">The %d fraud vectors</a>'
                               '<a href="#az">A–Z, %d more terms</a></div>\n</div></section>' % (len(vectors), len(others)))
     body.append('<main class="wrap index">')
 
-    body.append('<section id="vectors"><h2 class="sec-h">%s fraud vectors <span class="n">%d</span></h2>' % (
+    body.append('<section id="vectors"><h2 class="sec-h">%s Fraud vectors <span class="n">%d</span></h2>' % (
         icon("fraud-vectors", 22), len(vectors)))
-    body.append('<p class="sec-p">the patterns Stingray Watch tracks, busiest first. the bar is every item Watch has '
+    body.append('<p class="sec-p">The patterns Stingray Watch tracks, busiest first. The bar is every item Watch has '
                 'tagged since %s, the line is how it\'s moved month to month.</p>' % month_label(months[0], True))
-    body.append('<ul class="board"><li class="board-head" aria-hidden="true"><span>pattern</span>'
-                '<span>on Watch · %s</span><span>what it is</span></li>' % span)
+    body.append('<ul class="board"><li class="board-head" aria-hidden="true"><span>Pattern</span>'
+                '<span>On Watch · %s</span><span>What it is</span></li>' % span)
     for t in vectors:
         c = count(t)
         body.append('<li class="vrow" data-find="%s"><a class="vname" href="%s/">%s</a>'
                     '<div class="vstat"><span class="track"><span class="fill" style="width:%.1f%%"></span></span>'
                     '<span class="num">%d</span>%s</div><p class="vdef">%s</p></li>' % (
-                        esc((t["name"] + " " + t["definition"]).lower()), slug(t["name"]), esc(t["name"]),
+                        esc((t["name"] + " " + t["definition"]).lower()), slug(t["name"]), esc(cap(t["name"])),
                         100.0 * c / peak, c, sparkline(monthly[t["vector"]], spark_peak, months), esc(t["definition"])))
-    body.append('</ul><div class="legend"><span><i></i>items tagged on Stingray Watch</span>'
-                '<span>line: %s, dot = this month</span></div></section>' % span.replace("–", " → "))
+    body.append('</ul><div class="legend"><span><i></i>Items tagged on Stingray Watch</span>'
+                '<span>Line: %s, dot = this month</span></div></section>' % span.replace("–", " → "))
 
     groups = {}
     for t in others:
@@ -544,11 +572,11 @@ def index_page(ctx):
     alphabet = ["#"] + [chr(c) for c in range(65, 91)]
     anchor = lambda L: "l-num" if L == "#" else "l-" + L
     letters = "".join('<a href="#%s">%s</a>' % (anchor(L), L) if L in groups else "<span>%s</span>" % L for L in alphabet)
-    filters = '<button type="button" class="cf on" data-cf="all">all</button>' + "".join(
+    filters = '<button type="button" class="cf on" data-cf="all">All</button>' + "".join(
         '<button type="button" class="cf" id="%s" data-cf="%s">%s%s</button>' % (c["slug"], c["slug"], icon(c["slug"], 14), esc(c["name"]))
         for c in ctx["cats"] if any(t["category"] == c["slug"] for t in others))
-    body.append('<section id="az"><h2 class="sec-h">%s glossary A–Z <span class="n">%d</span></h2>' % (icon("a-z", 22), len(others)))
-    body.append('<p class="sec-p">the rest of the vocabulary: payments, disputes, identity, scams and detection.</p>')
+    body.append('<section id="az"><h2 class="sec-h">%s Glossary A–Z <span class="n">%d</span></h2>' % (icon("a-z", 22), len(others)))
+    body.append('<p class="sec-p">The rest of the vocabulary: payments, disputes, identity, scams and detection.</p>')
     # Category filters sit above the sticky bar so the bar stays one short row of letters.
     body.append('<div class="cfs" role="group" aria-label="Filter by category">%s</div>' % filters)
     body.append('<div class="azbar"><nav class="letters" aria-label="Jump to letter">%s</nav></div>' % letters)
@@ -560,16 +588,16 @@ def index_page(ctx):
             c = ctx["cat_by_slug"][t["category"]]
             body.append('<div class="entry" data-find="%s" data-cat="%s"><dt><a href="%s/">%s</a>'
                         '<span class="chip">%s%s</span></dt><dd>%s</dd></div>' % (
-                            esc((t["name"] + " " + t["definition"]).lower()), c["slug"], slug(t["name"]), esc(t["name"]),
+                            esc((t["name"] + " " + t["definition"]).lower()), c["slug"], slug(t["name"]), esc(cap(t["name"])),
                             icon(c["slug"], 13), esc(c["name"]), esc(t["definition"])))
         body.append("</dl></section>")
-    body.append('<p class="empty" id="noresults" hidden>no terms match that search.</p></section>')
+    body.append('<p class="empty" id="noresults" hidden>No terms match that search.</p></section>')
     body.append(cta("index"))
     body.append("</main>")
     jsonld = {"@context": "https://schema.org", "@type": "DefinedTermSet", "@id": BASE + "#set",
               "name": "Stingray fraud glossary", "url": BASE,
               "description": "E-commerce fraud and trust & safety terms for fraud analysts.",
-              "hasDefinedTerm": [{"@type": "DefinedTerm", "name": t["name"], "description": t["definition"],
+              "hasDefinedTerm": [{"@type": "DefinedTerm", "name": cap(t["name"]), "description": t["definition"],
                                   "url": BASE + slug(t["name"]) + "/"} for t in ctx["terms"]]}
     return shell("Fraud glossary: e-commerce fraud and trust & safety terms | Stingray",
                  "Plain-English definitions of %d e-commerce fraud and trust & safety terms, from account takeover to "
@@ -585,7 +613,15 @@ def load_context(repo):
     now = datetime.now(timezone.utc)
 
     cats = gloss["categories"]
+    # Capitals are added here, once, so every page and the Watch overlay get them. Slugs, search
+    # and the lookups by name don't depend on letter case or don't change.
+    for c in cats:
+        c.update(name=cap(c["name"]), intro=cap_sentences(c["intro"]))
     terms = gloss["terms"]
+    for t in terms:
+        t["definition"] = cap_sentences(t["definition"])
+        if t.get("explainer"):
+            t["explainer"] = cap_prose(t["explainer"])
     by_name = {t["name"]: t for t in terms}
     by_cat = {c["slug"]: [t for t in terms if t["category"] == c["slug"]] for c in cats}
     items = sorted(archive, key=lambda i: i["published"], reverse=True)

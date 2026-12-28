@@ -1,8 +1,8 @@
 <svg viewBox="0 0 620 300" role="img" aria-label="The fraudster sells to a buyer on a marketplace, buys the same item from a retailer with a stolen card, and the retailer ships to the buyer. The cardholder later disputes the charge with the retailer.">
-  <g class="node bad"><rect x="235" y="14" width="150" height="54" rx="6"/><text x="310" y="38" text-anchor="middle">fraudster</text><text class="sub" x="310" y="55" text-anchor="middle">marketplace seller</text></g>
-  <g class="node"><rect x="20" y="210" width="150" height="54" rx="6"/><text x="95" y="234" text-anchor="middle">buyer</text><text class="sub" x="95" y="251" text-anchor="middle">pays a real price</text></g>
-  <g class="node"><rect x="450" y="210" width="150" height="54" rx="6"/><text x="525" y="234" text-anchor="middle">retailer</text><text class="sub" x="525" y="251" text-anchor="middle">ships real goods</text></g>
-  <g class="node"><rect x="450" y="104" width="150" height="46" rx="6"/><text x="525" y="125" text-anchor="middle">cardholder</text><text class="sub" x="525" y="141" text-anchor="middle">card was stolen</text></g>
+  <g class="node bad"><rect x="235" y="14" width="150" height="54" rx="6"/><text x="310" y="38" text-anchor="middle">Fraudster</text><text class="sub" x="310" y="55" text-anchor="middle">Marketplace seller</text></g>
+  <g class="node"><rect x="20" y="210" width="150" height="54" rx="6"/><text x="95" y="234" text-anchor="middle">Buyer</text><text class="sub" x="95" y="251" text-anchor="middle">Pays a real price</text></g>
+  <g class="node"><rect x="450" y="210" width="150" height="54" rx="6"/><text x="525" y="234" text-anchor="middle">Retailer</text><text class="sub" x="525" y="251" text-anchor="middle">Ships real goods</text></g>
+  <g class="node"><rect x="450" y="104" width="150" height="46" rx="6"/><text x="525" y="125" text-anchor="middle">Cardholder</text><text class="sub" x="525" y="141" text-anchor="middle">Card was stolen</text></g>
   <g class="badge bad"><circle cx="235" cy="14" r="11"/><text x="235" y="18" text-anchor="middle">1</text></g>
   <path class="edge" d="M95 210 L250 70" marker-end="url(#ah)"/>
   <g class="badge"><circle cx="160" cy="130" r="11"/><text x="160" y="134" text-anchor="middle">2</text></g>
