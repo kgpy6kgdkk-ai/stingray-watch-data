@@ -31,7 +31,7 @@ Data feed for the [Stingray Watch](https://watch.stingrayfraud.com/) site: the i
       "tag": "SIGNIFYD",           // shown as [TAG]
       "vector": "AGENTIC_AI",      // one key from vectorTaxonomy above — powers the site's filter chips
       "headline": "...",           // short sentence-case title, ~6-12 words; the bold link on Watch and the RSS title
-      "text": "...",               // row description
+      "text": "...",               // row description; normal capitals (sentence starts, proper nouns)
       "link": "https://...",       // source URL
       "linkLabel": "signifyd.com", // shown as the link text
       "published": "2026-08-31T20:08:00Z" // ISO 8601 UTC; rendered client-side as "22m ago" etc.

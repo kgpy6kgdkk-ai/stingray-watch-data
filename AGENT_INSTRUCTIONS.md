@@ -149,8 +149,14 @@ have evolved since this file was written. Do not proceed until you've read it.
    one fact a fraud analyst would want from a glance (a number, who, what
    changed). It is the bold link readers scan on Watch and the RSS title,
    so it must stand on its own. Use only facts that are in `text` and the
-   source; no em-dashes; no clickbait or questions. `text` stays the
-   longer lowercase summary underneath it.
+   source; no em-dashes; no clickbait or questions. `text` is the
+   longer summary underneath it.
+   **Use normal capital letters in `headline` and `text`:** capitalize the
+   first word of every sentence and all proper nouns and acronyms (people,
+   companies, products, agencies, places, months, FTC, PSA, UPS, AI). Keep a
+   brand's own styling (eBay, iPhone, PhoneUse) even at the start of a
+   sentence, and keep web addresses lowercase. Some older entries read as
+   sentence fragments; don't copy that style.
    **`published` must be the actual time of this run, never a future time.**
    Get it from the clock (`date -u +%Y-%m-%dT%H:%M:%SZ`) and space items a
    few seconds or minutes apart going backwards from it, never forwards.
