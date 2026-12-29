@@ -125,7 +125,7 @@ GO_HTML = """<!doctype html>
 <meta name="robots" content="noindex">
 <meta http-equiv="refresh" content="0;url={url}">
 <script>location.replace({js});</script>
-</head><body><a href="{url}">continue to stingray watch</a></body></html>
+</head><body><a href="{url}">Continue to Stingray Watch</a></body></html>
 """
 
 
@@ -229,17 +229,17 @@ main p{{margin:0 0 12px}}
 @media (max-width:480px){{h1{{font-size:26px}}.brand img{{height:28px}}}}
 </style>
 </head><body>
-<header class="bar"><div class="wrap"><a class="brand" href="./"><img src="logo-white-horizontal.svg" width="187" height="32" alt="Stingray Fraud Intelligence"><span>rss</span></a></div></header>
+<header class="bar"><div class="wrap"><a class="brand" href="./"><img src="logo-white-horizontal.svg" width="187" height="32" alt="Stingray Fraud Intelligence"><span>RSS</span></a></div></header>
 <section class="band"><div class="wrap">
-<h1>stingray watch rss</h1>
-<p>chargeback trends, fraud patterns, and industry news from <a href="{watch}?utm_source=rss_landing&amp;utm_medium=referral" data-ga="rss_landing_to_watch">stingray watch</a>, updated twice a week. paste a feed url into your reader, or into slack's rss app to post new items to a channel.</p>
+<h1>Stingray Watch RSS</h1>
+<p>Chargeback trends, fraud patterns, and industry news from <a href="{watch}?utm_source=rss_landing&amp;utm_medium=referral" data-ga="rss_landing_to_watch">Stingray Watch</a>, updated twice a week. Paste a feed URL into your reader, or into Slack's RSS app to post new items to a channel.</p>
 </div></section>
 <main class="wrap">
 <ul>
 {links}
 </ul>
-<p class="tip">slack: <code>/feed subscribe https://{host}/rss.xml</code> in any channel with the rss app installed.</p>
-<p>also here: the <a href="glossary/">fraud glossary</a>, 52 terms with how each scheme plays out and what analysts look for.</p>
+<p class="tip">Slack: <code>/feed subscribe https://{host}/rss.xml</code> in any channel with the RSS app installed.</p>
+<p>Also here: the <a href="glossary/">fraud glossary</a>, 52 terms with how each scheme plays out and what analysts look for.</p>
 </main>
 <script>
 (function(){{
@@ -250,7 +250,7 @@ main p{{margin:0 0 12px}}
   document.querySelectorAll('button[data-copy]').forEach(function(b){{
     b.addEventListener('click',function(){{
       var url=b.getAttribute('data-copy'),feed=b.getAttribute('data-feed');
-      function done(){{b.textContent='copied';setTimeout(function(){{b.textContent='copy url';}},1500);ev('rss_feed_copy',{{feed:feed}});}}
+      function done(){{b.textContent='Copied';setTimeout(function(){{b.textContent='Copy URL';}},1500);ev('rss_feed_copy',{{feed:feed}});}}
       if(navigator.clipboard&&navigator.clipboard.writeText){{navigator.clipboard.writeText(url).then(done,done);}}else{{done();}}
     }});
   }});
@@ -288,8 +288,8 @@ def main():
         slug = filename.rsplit(".", 1)[0]
         if listed:
             links.append('<li><a href="%s" data-feed="%s">%s</a> <span>(%s, %d items)</span> '
-                         '<button type="button" data-feed="%s" data-copy="%s%s">copy url</button></li>'
-                         % (filename, slug, filename, label, len(its), slug, FEED_BASE, filename))
+                         '<button type="button" data-feed="%s" data-copy="%s%s">Copy URL</button></li>'
+                         % (filename, slug, filename, label[:1].upper() + label[1:], len(its), slug, FEED_BASE, filename))
         print("%s: %d items" % (filename, len(its)))
         for i in its:
             url = watch_link(i, slug)

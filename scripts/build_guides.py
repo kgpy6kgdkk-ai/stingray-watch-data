@@ -59,7 +59,7 @@ GUIDE_FOOT = SITE_FOOT + """<script>
 
 
 def page(title, desc, canonical, jsonld, body, guide_slug="index"):
-    html = shell(title, desc, canonical, jsonld, body, brand=("guides", "/guides/"),
+    html = shell(title, desc, canonical, jsonld, body, brand=("Guides", "/guides/"),
                  extra_css="/guides/guides.css", foot=GUIDE_FOOT)
     return html.replace("<body>", '<body data-guide="%s">' % esc(guide_slug), 1)
 
@@ -85,14 +85,14 @@ TRACKER = {
 
 # Cases columns in the file's order, grouped the way the work runs (Freddy's review).
 CASE_GROUPS = [
-    ("who, what and when", [
+    ("Who, what and when", [
         ("Case ID", ""), ("Opened date", ""),
         ("Source", "alert, chargeback, customer report, manual review, internal referral"),
         ("Fraud type", "stolen card (third-party), account takeover, card testing, friendly or first-party fraud, "
                        "triangulation, promo abuse, refund abuse, marketplace seller fraud, ACH or bank fraud, other"),
         ("Priority", ""), ("Owner", ""), ("Status", "new, investigating, waiting, escalated, closed"),
         ("Escalated to", "legal, payments, law enforcement, a senior analyst")]),
-    ("links and signals", [
+    ("Links and signals", [
         ("Order or account reference", "your internal ID"), ("Amount at risk", ""),
         ("Linked signals", "email domain, device, IP or shipping address, by internal reference, not the raw value"),
         ("Related case IDs", "cases that look like the same person or ring"),
@@ -100,10 +100,10 @@ CASE_GROUPS = [
         ("Pattern check", "calc: asks whether a fraud case with related cases belongs to a pattern, and catches a "
                            "mistyped Pattern ID"),
         ("Evidence location", "a ticket or folder reference, not the evidence itself")]),
-    ("due date and disputes, optional", [
+    ("Due date and disputes, optional", [
         ("Due date", "the date you must respond by, coral from 3 days out until the case closes"), ("Dispute reason code", ""),
         ("Dispute stage", "inquiry through arbitration, then won, lost or accepted"), ("Customer contacted", "yes or no")]),
-    ("decision and money", [
+    ("Decision and money", [
         ("Decision", "confirmed fraud, likely fraud, not fraud, inconclusive"), ("Action taken", ""),
         ("Loss", "gross, before anything comes back"), ("Recovered", "money back after a loss"),
         ("Prevented", "loss stopped before it happened"), ("Closed date", ""), ("Days open", "calc"),
@@ -126,11 +126,11 @@ SAMPLE_PATTERNS = [
 
 # Same wording as the Start here tab (Freddy's review, M4 and S10).
 HYGIENE = [
-    ("never", "Full card numbers, CVV, bank account numbers, government IDs, passwords, one-time codes or reset links."),
-    ("avoid", "Names, emails, phone numbers, full addresses and raw IPs. Use your internal order, account and reference IDs."),
-    ("fine", "Your internal IDs, an email domain, a card's last 4 digits, a country or city."),
-    ("watch out for", "Version history: deleting a pasted card number doesn't remove it, because Google Sheets and OneDrive keep old versions. Suspicious links: write them defanged (hxxps://example[.]com), so nobody clicks one by accident. Pasted exports: paste as values only, because fraudsters plant formulas (starting with =, +, - or @) in names and notes on purpose."),
-    ("the Patterns tab", "It describes how you catch fraud. Treat the file as confidential, share it with your team only, "
+    ("Never", "Full card numbers, CVV, bank account numbers, government IDs, passwords, one-time codes or reset links."),
+    ("Avoid", "Names, emails, phone numbers, full addresses and raw IPs. Use your internal order, account and reference IDs."),
+    ("Fine", "Your internal IDs, an email domain, a card's last 4 digits, a country or city."),
+    ("Watch out for", "Version history: deleting a pasted card number doesn't remove it, because Google Sheets and OneDrive keep old versions. Suspicious links: write them defanged (hxxps://example[.]com), so nobody clicks one by accident. Pasted exports: paste as values only, because fraudsters plant formulas (starting with =, +, - or @) in names and notes on purpose."),
+    ("The Patterns tab", "It describes how you catch fraud. Treat the file as confidential, share it with your team only, "
                          "and leave out exact rule thresholds, score cut-offs and rule IDs."),
 ]
 
@@ -141,6 +141,10 @@ SIGNS = [
     "The evidence for a case lives in Slack threads and screenshots, not on the case itself.",
     "Two people edited at the same time and a filter or a formula quietly broke, and you found out later.",
 ]
+
+
+def sentence(s):
+    return s[:1].upper() + s[1:]
 
 
 def tab(n, name, text, extra="", heart=False, anchor=""):
@@ -156,7 +160,7 @@ def tracker_page(ctx, repo):
         '<h4 class="tk-group%s">%s</h4><ul class="tk-cols">%s</ul>' % (
             " opt" if "optional" in group else "", esc(group),
             "".join('<li%s><b>%s</b>%s</li>' % (' class="calc"' if note.startswith("calc") else "", esc(name),
-                                                " <span>%s</span>" % esc(note[6:] if note.startswith("calc: ") else note)
+                                                " <span>%s</span>" % esc(sentence(note[6:] if note.startswith("calc: ") else note))
                                                 if note and note != "calc" else "")
                     for name, note in items))
         for group, items in CASE_GROUPS)
@@ -171,48 +175,48 @@ def tracker_page(ctx, repo):
 
     body = [DIAGRAM_DEFS, '<div class="wrap layout">']
     body.append("""<aside class="side"><div class="tk-sticky">
-  <h2 class="side-h">on this page</h2>
+  <h2 class="side-h">On this page</h2>
   <ol class="tk-toc">
-    <li><a href="#inside"><span class="n">01</span>what's in the tracker</a></li>
-    <li><a href="#patterns"><span class="n">02</span>the patterns tab</a></li>
-    <li><a href="#data"><span class="n">03</span>what goes in the sheet</a></li>
-    <li><a href="#outgrown"><span class="n">04</span>signs you've outgrown it</a></li>
+    <li><a href="#inside"><span class="n">01</span>What's in the tracker</a></li>
+    <li><a href="#patterns"><span class="n">02</span>The patterns tab</a></li>
+    <li><a href="#data"><span class="n">03</span>What goes in the sheet</a></li>
+    <li><a href="#outgrown"><span class="n">04</span>Signs you've outgrown it</a></li>
   </ol>
   <div class="tk-side-cta">
-    <b>fraud case tracker.xlsx</b>
+    <b>Fraud case tracker.xlsx</b>
     <span class="tk-meta">6 tabs · no macros · free</span><br>
-    <a class="btn primary" href="%s" data-cta="tracker_get_side">get the tracker</a>
+    <a class="btn primary" href="%s" data-cta="tracker_get_side">Get the tracker</a>
   </div>
 </div></aside>""" % get("side"))
     body.append("<main>")
-    body.append('<nav class="crumbs" aria-label="Breadcrumb"><a href="/guides/">guides</a><span>›</span>'
-                '<span>fraud case tracker</span></nav>')
+    body.append('<nav class="crumbs" aria-label="Breadcrumb"><a href="/guides/">Guides</a><span>›</span>'
+                '<span>Fraud case tracker</span></nav>')
     body.append("<article>")
     body.append("<h1>%s</h1>" % esc(g["h1"]))
-    body.append('<div class="tags"><span class="tag">guide</span><span class="tag code">.xlsx · 6 tabs · no macros</span></div>')
+    body.append('<div class="tags"><span class="tag">Guide</span><span class="tag code">.xlsx · 6 tabs · no macros</span></div>')
     body.append('<figure class="tk-hero"><picture><source srcset="/tracker-preview-cases.webp" type="image/webp">'
                 '<img src="/tracker-preview-cases.png" width="1192" height="449" fetchpriority="high" decoding="async" '
                 'alt="The Cases tab of the fraud case tracker: five sample cases with fraud type, priority, status, '
                 'linked pattern ID, decision and days open, with high priority and confirmed fraud flagged in coral."></picture>'
-                '<figcaption><span>the Cases tab, with the sample rows the file ships with</span>'
-                '<span class="tk-hero-chips"><b>6 tabs</b><b>patterns tab</b><b>decision log</b><b>weekly view</b><b>no macros</b></span>'
+                '<figcaption><span>The Cases tab, with the sample rows the file ships with</span>'
+                '<span class="tk-hero-chips"><b>6 tabs</b><b>Patterns tab</b><b>Decision log</b><b>Weekly view</b><b>No macros</b></span>'
                 '</figcaption></figure>')
     body.append("""<p class="tk-lede">A spreadsheet is a perfectly good place to run fraud cases. It's free, it's fast, everyone on the team already knows how to use one, and when you're a team of one to three working a manageable number of cases, it does the job without asking anyone for budget.</p>
 <p>Most trackers stop at the cases, though, and that's where the real cost hides. You close a case, the row scrolls out of view, and six months later someone works the same pattern from scratch because the first write-up lived in a cell nobody thought to search. So we built the tracker we'd have wanted on our first fraud team, with a tab for the patterns behind the cases, not just the cases themselves.</p>
 <p>It's free, it's yours to change, and you can see every tab below before you download anything.</p>""")
-    body.append('<div class="tk-get"><div class="tk-get-txt"><b>free fraud case tracker</b><span class="tk-meta">%s</span>'
+    body.append('<div class="tk-get"><div class="tk-get-txt"><b>Free fraud case tracker</b><span class="tk-meta">%s</span>'
                 '<p class="tk-gate">The download sits behind a short form on steal.stingrayfraud.com: a name, any email '
                 'and a tick to say we can email you, then the file.</p></div>'
-                '<a class="btn primary" href="%s" data-cta="tracker_get_top">get the tracker</a></div>' % (esc(g["file"]), get("top")))
+                '<a class="btn primary" href="%s" data-cta="tracker_get_top">Get the tracker</a></div>' % (esc(g["file"]), get("top")))
 
-    body.append('<h2 id="inside">what\'s in the tracker</h2>')
+    body.append('<h2 id="inside">What\'s in the tracker</h2>')
     body.append("<p>One .xlsx file with six tabs. No macros, no external links, nothing your security team has to think "
                 "twice about before opening.</p>")
     body.append('<div class="tk-official"><p><b>The official file is .xlsx only, with no macros.</b> If you got an .xlsm, a .zip or anything that asks you to enable content, it isn\'t from us.</p>'
                 '<p class="tk-hash"><span>SHA-256</span><code>%s</code></p></div>' % esc(g["sha256"]))
     body.append(tab(1, "Start here", "What each tab is for, what every column means, and a plain list of what to keep out of a file your team shares."))
     body.append(tab(2, "Cases", "One row per case, from the moment it's opened to the decision and the money, with the columns in the order you work a case. The due date and dispute columns are grouped, so a team that never works disputes can fold them away with one click, but keep them open if anything you handle has a response deadline. The columns:", cols))
-    body.append(tab(3, 'Patterns <span class="tk-pill">the heart of it</span>',
+    body.append(tab(3, 'Patterns <span class="tk-pill">The heart of it</span>',
                     "This is the tab most trackers don't have, and the one we'd keep if we could only keep one. Each row "
                     "is a pattern your team has worked out: when you first and last saw it, the signals that identify it, "
                     "how it was confirmed, the steps that worked, and who figured it out. A linked case count pulls from "
@@ -232,7 +236,7 @@ def tracker_page(ctx, repo):
 </figure>
 <p class="tk-cap">The Patterns tab with the tracker's sample rows. The file also has fraud type, first seen, last seen, how it was confirmed, worked out by and last reviewed. Grey cells calculate themselves.</p>""" % rows)
     body.append('<figure class="diagram">%s<figcaption>How cases link to patterns inside the tracker.'
-                '<span class="swipe"> swipe sideways to see all of it.</span></figcaption></figure>' % diagram)
+                '<span class="swipe"> Swipe sideways to see all of it.</span></figcaption></figure>' % diagram)
     body.append(tab(4, "Decision log", "Timestamp, case ID, who decided, the decision before and after, why, the evidence it was based on, and who signed it off if your team wants a second pair of eyes. The first decision gets logged too, not just later changes, and status changes stay on the case. In a spreadsheet you fill this in by hand, and "
                                        "we'll be honest that it only works if everyone remembers to do it, but a team "
                                        "that keeps it can answer \"why did we close this?\" months later."))
@@ -241,17 +245,17 @@ def tracker_page(ctx, repo):
                                       "the page you'd screenshot for a Monday check-in."))
     body.append(tab(6, "Lists", "Every dropdown value in one place, so you can rename statuses or add a fraud type that "
                                 "fits your business without touching a formula."))
-    body.append('<div class="callout tip"><h3>sample rows</h3><p>The sample rows are clearly fictional (example.com '
+    body.append('<div class="callout tip"><h3>Sample rows</h3><p>The sample rows are clearly fictional (example.com '
                 'addresses, IDs marked SAMPLE), so delete them and start fresh.</p></div>')
 
-    body.append('<h2 id="data">a note on what goes in the sheet</h2>')
+    body.append('<h2 id="data">A note on what goes in the sheet</h2>')
     body.append("<p>A shared spreadsheet is the wrong place for card numbers, government IDs or a customer's contact details, even one email at a time. The tracker is built around your internal order and account IDs, so the detail stays "
                 "in the systems designed to protect it and the sheet holds the investigation. The Start here tab spells "
                 "it out:</p>")
-    body.append('<div class="callout warn"><h3>keep sensitive data out of the file</h3><dl class="tk-hygiene">%s</dl></div>' % "".join(
+    body.append('<div class="callout warn"><h3>Keep sensitive data out of the file</h3><dl class="tk-hygiene">%s</dl></div>' % "".join(
         "<div><dt>%s</dt><dd>%s</dd></div>" % (esc(k), esc(v)) for k, v in HYGIENE))
 
-    body.append('<h2 id="outgrown">signs you\'ve outgrown it</h2>')
+    body.append('<h2 id="outgrown">Signs you\'ve outgrown it</h2>')
     body.append("<p>None of these mean you did anything wrong, they just mean the team grew faster than the file did. "
                 "Count how many are true for you:</p>")
     body.append('<ul class="tk-check" id="tk-check">%s</ul>' % signs)
@@ -260,11 +264,11 @@ def tracker_page(ctx, repo):
                 'Stingray</a> was built for.</p>' % esc(link(STINGRAY_URL, s, "close", "embed10")))
 
     body.append("""<div class="cta">
-  <div><strong>still a spreadsheet team? good.</strong><p>Take the tracker and change whatever you like, just keep the Patterns tab, because that's where a closed case stops getting forgotten.</p></div>
-  <div class="btns"><a class="btn primary" href="%s" data-cta="tracker_get_bottom">get the tracker</a><a class="btn ghost" href="%s" data-cta="sop">steal our chargeback SOP</a></div>
+  <div><strong>Still a spreadsheet team? Good.</strong><p>Take the tracker and change whatever you like, just keep the Patterns tab, because that's where a closed case stops getting forgotten.</p></div>
+  <div class="btns"><a class="btn primary" href="%s" data-cta="tracker_get_bottom">Get the tracker</a><a class="btn ghost" href="%s" data-cta="sop">Steal our chargeback SOP</a></div>
 </div>""" % (get("bottom"), esc(link(SOP_URL, s, "bottom"))))
 
-    body.append("<h2>related glossary terms</h2>")
+    body.append("<h2>Related glossary terms</h2>")
     body.append(related_cards(g["related"], ctx["by_name"]))
     body.append(foot_meta(g["updated"]))
     body.append("</article></main></div>")
@@ -276,8 +280,8 @@ def tracker_page(ctx, repo):
          "author": {"@type": "Organization", "name": "Stingray Fraud Intelligence", "url": STINGRAY_URL},
          "publisher": {"@type": "Organization", "name": "Stingray Fraud Intelligence", "url": STINGRAY_URL}},
         {"@type": "BreadcrumbList", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "guides", "item": GUIDES},
-            {"@type": "ListItem", "position": 2, "name": "fraud case tracker", "item": canonical}]}]}
+            {"@type": "ListItem", "position": 1, "name": "Guides", "item": GUIDES},
+            {"@type": "ListItem", "position": 2, "name": "Fraud case tracker", "item": canonical}]}]}
     return page(g["title"], g["desc"], canonical, jsonld, "".join(body), s)
 
 
@@ -290,15 +294,15 @@ INDEX_DESC = ("Practical guides and free tools for fraud analysts, starting with
 
 def index_page(ctx, guides):
     body = ["""<section class="band tk-band"><div class="wrap">
-  <h1 class="band-title">guides</h1>
-  <p>practical guides and free tools for fraud analysts. read the whole thing here, and only fill in a form if you want the file.</p>
+  <h1 class="band-title">Guides</h1>
+  <p>Practical guides and free tools for fraud analysts. Read the whole thing here, and only fill in a form if you want the file.</p>
 </div></section>
 <main class="wrap index">
 <section><ul class="tk-list">"""]
     for g in guides:
-        body.append('<li><a href="/guides/%s/"><b>%s</b><span>%s</span><span class="tk-meta">updated %s</span></a></li>' % (
+        body.append('<li><a href="/guides/%s/"><b>%s</b><span>%s</span><span class="tk-meta">Updated %s</span></a></li>' % (
             esc(g["slug"]), esc(g["h1"]), esc(g["desc"]), esc(g["updated"])))
-    body.append('<li><a href="/glossary/"><b>fraud glossary</b><span>%d fraud and trust &amp; safety terms, written the '
+    body.append('<li><a href="/glossary/"><b>Fraud glossary</b><span>%d fraud and trust &amp; safety terms, written the '
                 'way fraud analysts actually use them.</span></a></li>' % len(ctx["terms"]))
     body.append("</ul></section></main>")
     jsonld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": "Stingray guides", "url": GUIDES,
